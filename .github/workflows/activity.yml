@@ -1,7 +1,7 @@
-name: GitHub-Profile-3D-Contrib
+name: Activity calendar
 
 on:
-  schedule: # 03:00 JST = 18:00 UTC = 23:30 Colombo, daily
+  schedule: # 23:30 Colombo, daily
     - cron: "0 18 * * *"
   workflow_dispatch:
 
@@ -11,18 +11,21 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    name: generate-github-profile-3d-contrib
     steps:
       - uses: actions/checkout@v5
-      - uses: yoshi389111/github-profile-3d-contrib@v0.9.3
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install fonttools brotli
+      - name: Render calendar
+        run: python scripts/build.py --activity
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          USERNAME: ${{ github.repository_owner }}
       - name: Commit & Push
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add -A .
-          if git commit -m "chore: regenerate 3D contribution graph"; then
+          git add assets/activity-*.svg
+          if git commit -m "chore: refresh activity calendar"; then
             git push
           fi
